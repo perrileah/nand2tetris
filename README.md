@@ -27,3 +27,7 @@ This repository is organized to follow the nand2tetris curriculum in order. Each
 6. Project 6: Assembler
    - Focus: Build the assembler that translates Hack assembly into machine code.
    - Key files: `assembler.rb`, `parser.rb`, `code.rb`, `symbol_table.rb`
+
+7. Project 7: Virtual Machine - Part 1
+   - Focus: Build first part of the VM translator that takes VM programs written in a simple stack-based language and translates them into Hack assembly code.
+   - Key files: `vm_translator.rb`, `parser.rb`, `code_writer.rb`
