@@ -1,0 +1,25 @@
+/** Pseudo-random number generator. */
+class Rng {
+    static int seed;
+
+    /** Call once before using next()/range(). */
+    function void init(int startingSeed) {
+        let seed = startingSeed;
+        return;
+    }
+
+    /** Next pseudo-random number, 0-32767. */
+    function int next() {
+        // & 32767 keeps it positive and in range.
+        let seed = (seed * 137) + 41;
+        let seed = seed & 32767;
+        return seed;
+    }
+
+    /** Random number from 0 to (max - 1). */
+    function int range(int max) {
+        var int r;
+        let r = Rng.next();
+        return r - ((r / max) * max); // Jack has no %, so compute remainder manually
+    }
+}

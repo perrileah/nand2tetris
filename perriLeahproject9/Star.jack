@@ -1,0 +1,83 @@
+/** Falling star position/speed/size */
+class Star {
+    field int x, y, speed;
+    field int size;
+    field boolean twinkling;
+    field int twinkleCounter;
+
+    /** Creates a star already falling, staggered by a random delay. */
+    constructor Star new() {
+        let size = 6;
+        let twinkling = false;
+        let twinkleCounter = 0;
+        do resetWithDelay(80); // bigger delay so stars don't all start at once
+        return this;
+    }
+
+    /** Frees this star's memory. */
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    /** Sends the star back above the screen with new random x/delay/speed. */
+    method void reset() {
+        do resetWithDelay(60);
+        return;
+    }
+
+    /** Shared logic for the constructor and reset(). maxDelay controls the initial stagger. */
+    method void resetWithDelay(int maxDelay) {
+        var int delay;
+        let x = Rng.range(500);
+        let delay = Rng.range(maxDelay);
+        let y = -delay; // starts above the screen, falls into view
+        let speed = 1 + Rng.range(2);
+        return;
+    }
+
+    /** Moves the star down by its speed, and toggles the twinkle animation every few frames. */
+    method void fall() {
+        let y = y + speed;
+        let twinkleCounter = twinkleCounter + 1;
+        if (twinkleCounter > 5) {
+            let twinkleCounter = 0;
+            let twinkling = ~twinkling;
+        }
+        return;
+    }
+
+    method boolean isPastBottom() {
+        return y > 230;
+    }
+
+    method boolean isVisible() {
+        return y > -1;
+    }
+
+    method int getX() {
+        return x;
+    }
+
+    method int getY() {
+        return y;
+    }
+
+    method int getSize() {
+        return size;
+    }
+
+    /** Center point of the star sprite, used for drawing and the catch-flash. */
+    method int getCenterX() {
+        return x + (size / 2);
+    }
+
+    method int getCenterY() {
+        return y + (size / 2);
+    }
+
+    /** True every other few frames, so Renderer can draw a bigger "sparkle" shape. */
+    method boolean isTwinkling() {
+        return twinkling;
+    }
+}

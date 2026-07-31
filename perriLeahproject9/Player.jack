@@ -1,0 +1,76 @@
+/** Catcher's position/size/input/collision */
+class Player {
+    field int x, y, width, height, step;
+
+    constructor Player new(int startX, int startY, int startWidth, int startHeight, int moveStep) {
+        let x = startX;
+        let y = startY;
+        let width = startWidth;
+        let height = startHeight;
+        let step = moveStep;
+        return this;
+    }
+
+    /** Frees this player's memory. */
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    /** Moves left/right on arrow keys (130/132), clamped to screen bounds. */
+    method void handleInput() {
+        var int key;
+        let key = Keyboard.keyPressed(); // 130/132 = left/right arrow key codes
+
+        if (key = 130) {
+            let x = x - step;
+        }
+
+        if (key = 132) {
+            let x = x + step;
+        }
+
+        // Clamp so the catcher can't move off-screen (valid x is 0-511).
+        if (x < 0) {
+            let x = 0;
+        }
+
+        if ((x + width) > 511) {
+            let x = 511 - width;
+        }
+
+        return;
+    }
+
+    /** True if point (px, py) overlaps the catcher (+2 margin on the bottom edge). */
+    method boolean catches(int px, int py) {
+        if (py < (y + height)) {
+            // +2 forgives fast-falling stars so catches feel fair, not pixel-perfect.
+            if ((py + 2) > y) {
+                if (px > x) {
+                    if (px < (x + width)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    method int getX() {
+        return x;
+    }
+
+    method int getY() {
+        return y;
+    }
+
+    method int getWidth() {
+        return width;
+    }
+
+    method int getHeight() {
+        return height;
+    }
+}

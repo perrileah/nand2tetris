@@ -1,0 +1,147 @@
+/** Runs one playthrough: owns the Player and Stars, drives the main loop, tracks score/lives. */
+class Game {
+    field Player player;
+    field Array stars;
+    field int starCount;
+    field int score, lives, frameDelay;
+    field boolean gameOver;
+
+    /** Creates the player, all stars, and seeds Rng (static — one shared seed for the whole program). */
+    constructor Game new() {
+        var int i;
+
+        do Rng.init(6113);
+        let player = Player.new(256 - 12, 240 - 8, 24, 8, 6);
+
+        let starCount = 2;
+        let stars = Array.new(starCount);
+        let i = 0;
+        while (i < starCount) {
+            let stars[i] = Star.new();
+            let i = i + 1;
+        }
+
+        let score = 0;
+        let lives = 5;
+        let frameDelay = 15; // ms between frames
+        let gameOver = false;
+
+        return this;
+    }
+
+    /** Disposes every star, the array, the player, then this Game itself. */
+    method void dispose() {
+        var int i;
+        var Star s;
+
+        let i = 0;
+        while (i < starCount) {
+            let s = stars[i];
+            do s.dispose();
+            let i = i + 1;
+        }
+
+        do stars.dispose();
+        do player.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    /** Splash screen, then erase/move/draw/wait each frame until game over, then game-over screen. */
+    method void run() {
+        do Renderer.showSplashScreen();
+
+        // Labels drawn once only — printing text every frame leaks memory.
+        do Renderer.drawHudLabels();
+        do Renderer.drawPlayer(player);
+        do drawAllStars();
+        do Renderer.drawHud(score, lives);
+
+        while (~gameOver) {
+            // Erase old positions before drawing new ones — cheaper than Screen.clearScreen() every frame.
+            do Renderer.erasePlayer(player);
+            do eraseAllStars();
+
+            do player.handleInput();
+            do updateStars();
+
+            do Renderer.drawPlayer(player);
+            do drawAllStars();
+            do Renderer.drawHud(score, lives);
+
+            do Sys.wait(frameDelay);
+        }
+
+        do Renderer.showGameOverScreen(score);
+        return;
+    }
+
+    method void drawAllStars() {
+        var int i;
+        var Star s;
+
+        let i = 0;
+        while (i < starCount) {
+            let s = stars[i];
+            do Renderer.drawStar(s);
+            let i = i + 1;
+        }
+
+        return;
+    }
+
+    method void eraseAllStars() {
+        var int i;
+        var Star s;
+
+        let i = 0;
+        while (i < starCount) {
+            let s = stars[i];
+            do Renderer.eraseStar(s);
+            let i = i + 1;
+        }
+
+        return;
+    }
+
+    /** Falls each star; handles misses (lose a life) and catches (gain a point). */
+    method void updateStars() {
+        var int i;
+        var Star s;
+
+        let i = 0;
+
+        while (i < starCount) {
+            let s = stars[i];
+
+            // Missed: past the bottom uncaught, so lose a life.
+            if (s.isPastBottom()) {
+                do s.reset();
+                let lives = lives - 1;
+                if (lives = 0) {
+                    let gameOver = true;
+                }
+            } else {
+                do s.fall();
+            }
+
+            // Skip scoring if the miss above already ended the game this frame.
+            if (~gameOver) {
+                if (player.catches(s.getX(), s.getY())) {
+                    do Renderer.flashCatch(s.getCenterX(), s.getCenterY());
+                    do s.reset();
+                    let score = score + 1;
+                    if (score > 15) {
+                        let gameOver = true;
+                    }
+                }
+            }
+
+            let i = i + 1;
+        }
+
+        return;
+    }
+}
+
+

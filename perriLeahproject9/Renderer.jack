@@ -1,0 +1,164 @@
+/** Handles Screen/Output/Keyboard drawing and rendering. */
+class Renderer {
+    function void drawPlayer(Player p) {
+        var int x1, y1, x2, y2;
+        let x1 = p.getX();
+        let y1 = p.getY();
+        let x2 = x1 + p.getWidth();
+        let y2 = y1 + p.getHeight();
+
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x1, y1, x2, y2);
+        do Screen.setColor(false);
+        do Screen.drawLine(x1 + 2, y1 + 2, x2 - 2, y1 + 2);
+        return;
+    }
+
+    function void erasePlayer(Player p) {
+        do Screen.setColor(false);
+        do Screen.drawRectangle(p.getX(), p.getY(), p.getX() + p.getWidth(), p.getY() + p.getHeight());
+        return;
+    }
+
+    /** Draws a star as a small sparkle (+ shape), adding diagonal arms while twinkling. */
+    function void drawStar(Star s) {
+        var int cx, cy, r, d;
+        if (s.isVisible()) {
+            let cx = s.getCenterX();
+            let cy = s.getCenterY();
+            let r = s.getSize() / 2;
+
+            do Screen.setColor(true);
+            do Screen.drawLine(cx - r, cy, cx + r, cy);
+            do Screen.drawLine(cx, cy - r, cx, cy + r);
+
+            if (s.isTwinkling()) {
+                let d = r - 1;
+                do Screen.drawLine(cx - d, cy - d, cx + d, cy + d);
+                do Screen.drawLine(cx - d, cy + d, cx + d, cy - d);
+            }
+        }
+        return;
+    }
+
+    function void eraseStar(Star s) {
+        if (s.isVisible()) {
+            do Screen.setColor(false);
+            do Screen.drawRectangle(s.getX(), s.getY(), s.getX() + s.getSize(), s.getY() + s.getSize());
+        }
+        return;
+    }
+
+    /** Flash animation (big box then small box) for a catch. */
+    function void flashCatch(int cx, int cy) {
+        do Renderer.flashBox(cx, cy, 6);
+        do Renderer.flashBox(cx, cy, 3);
+        return;
+    }
+
+    /** Draws a box centered on (cx, cy), waits briefly, then erases it. Clamped to screen edges. */
+    function void flashBox(int cx, int cy, int half) {
+        var int x1, y1, x2, y2;
+        let x1 = cx - half;
+        let y1 = cy - half;
+        let x2 = cx + half;
+        let y2 = cy + half;
+
+        // Clamp so drawing near screen edges doesn't crash with an out-of-range coordinate.
+        if (x1 < 0) {
+            let x1 = 0;
+        }
+        if (y1 < 0) {
+            let y1 = 0;
+        }
+        if (x2 > 511) {
+            let x2 = 511;
+        }
+        if (y2 > 255) {
+            let y2 = 255;
+        }
+
+        do Screen.setColor(true);
+        do Screen.drawRectangle(x1, y1, x2, y2);
+        do Sys.wait(30);
+        do Screen.setColor(false);
+        do Screen.drawRectangle(x1, y1, x2, y2);
+        return;
+    }
+
+    /** Draws "Score:"/"Lives:" labels. Call once — text literals leak memory if drawn every frame. */
+    function void drawHudLabels() {
+        do Screen.setColor(true);
+        do Output.moveCursor(0, 0);
+        do Output.printString("Score:");
+        do Output.moveCursor(0, 12);
+        do Output.printString("Lives:");
+        return;
+    }
+
+    /** Redraws just the score/lives numbers. Safe every frame (printInt cleans up after itself). */
+    function void drawHud(int score, int lives) {
+        // Erase the fixed-size boxes (sized for up to 2 digits) before redrawing, since printInt
+        // won't clear stray pixels left over from a wider previous number (e.g. 12 -> 9).
+        do Screen.setColor(false);
+        do Screen.drawRectangle(48, 0, 66, 10);
+        do Screen.drawRectangle(144, 0, 162, 10);
+        do Screen.setColor(true);
+        do Output.moveCursor(0, 6);
+        do Output.printInt(score);
+        do Output.moveCursor(0, 18);
+        do Output.printInt(lives);
+        return;
+    }
+
+    /** Title/instructions screen. Waits for a keypress, then waits for release. */
+    function void showSplashScreen() {
+        do Screen.clearScreen();
+        do Output.moveCursor(4, 10);
+        do Output.printString("STAR CATCHER");
+        do Output.moveCursor(8, 3);
+        do Output.printString("Use the left and right arrow keys");
+        do Output.moveCursor(10, 3);
+        do Output.printString("to move the catcher.");
+        do Output.moveCursor(12, 3);
+        do Output.printString("Catch the falling stars before");
+        do Output.moveCursor(14, 3);
+        do Output.printString("they pass by the bottom.");
+        do Output.moveCursor(20, 8);
+        do Output.printString("hit any key to start");
+
+        // Wait for a keypress, then wait for release so it isn't also read as the first move in-game.
+        while (Keyboard.keyPressed() = 0) {
+            do Sys.wait(100);
+        }
+
+        while (~(Keyboard.keyPressed() = 0)) {
+            do Sys.wait(100);
+        }
+
+        do Screen.clearScreen();
+        return;
+    }
+
+    /** Game-over screen with final score. Waits for a keypress, then waits for release. */
+    function void showGameOverScreen(int score) {
+        do Screen.clearScreen();
+        do Output.moveCursor(8, 12);
+        do Output.printString("Game Over");
+        do Output.moveCursor(11, 7);
+        do Output.printString("Score: ");
+        do Output.printInt(score);
+        do Output.moveCursor(14, 6);
+        do Output.printString("Press any key to exit");
+
+        while (Keyboard.keyPressed() = 0) {
+            do Sys.wait(100);
+        }
+
+        while (~(Keyboard.keyPressed() = 0)) {
+            do Sys.wait(100);
+        }
+
+        return;
+    }
+}
