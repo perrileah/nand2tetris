@@ -1,6 +1,8 @@
 # Nand2Tetris Projects
 
-This repository is organized to follow the nand2tetris curriculum in order. Each project builds on the previous one and introduces a new layer of computer systems.
+This repository is organized to follow the nand2tetris curriculum in order. The course begins with elementary logic gates and builds upward through arithmetic, memory, machine language, assemblers, virtual machines, and compilers until it culminates in a simple computer game built in the Jack programming language. Along the way, it shows how a complete computer system can be constructed from the ground up, starting with the physical building blocks of hardware and ending with high-level software running on the HACK platform.
+
+![Star Catcher gameplay screenshot](perriLeahproject9/game_play.png)
 
 ## Project Overview
 
@@ -31,3 +33,11 @@ This repository is organized to follow the nand2tetris curriculum in order. Each
 7. Project 7: Virtual Machine - Part 1
    - Focus: Build first part of the VM translator that takes VM programs written in a simple stack-based language and translates them into Hack assembly code.
    - Key files: `vm_translator.rb`, `parser.rb`, `code_writer.rb`
+
+8. Project 8: Virtual Machine - Part 2
+   - Focus: Extend the VM translator with program flow commands, function calls, and return handling for full VM programs.
+   - Key files: `vm_translator.rb`, `parser.rb`, `code_writer.rb`
+
+9. Project 9: High-Level Programming
+   - Focus: Build a simple game using the Jack programming language and the Hack platform.
+   - Key files: `Main.jack`, `Game.jack`, `Player.jack`, `Renderer.jack`, `Rng.jack`, `Star.jack`
